@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Palabra — Devocional RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     LANDING SCREEN
+══════════════════════════════════════════════ -->
+<section id="screen-landing" class="screen active">
+  <div class="land-bg"></div>
+  <div class="land-particles" id="particles"></div>
+
+  <div class="land-cross">✝</div>
+  <p class="land-eyebrow">Devocional RPG · La Biblia Completa</p>
+  <h1 class="land-title">La Palabra</h1>
+  <p class="land-sub">Año de Lectura · 66 Libros</p>
+
+  <div class="land-divider">
+    <span></span><i>✦</i><span></span>
+  </div>
+
+  <p class="land-desc">
+    Un año, 66 libros, una historia completa.<br>
+    Lee, sube de nivel, desbloquea personajes, construye tu relación con Dios.
+  </p>
+
+  <div class="land-stats">
+    <div class="land-stat">
+      <p class="land-stat-num">66</p>
+      <p class="land-stat-label">Libros</p>
+    </div>
+    <div class="land-stat">
+      <p class="land-stat-num">1189</p>
+      <p class="land-stat-label">Capítulos</p>
+    </div>
+    <div class="land-stat">
+      <p class="land-stat-num">20</p>
+      <p class="land-stat-label">Niveles</p>
+    </div>
+    <div class="land-stat">
+      <p class="land-stat-num">80+</p>
+      <p class="land-stat-label">Personajes</p>
+    </div>
+  </div>
+
+  <button class="land-btn" onclick="App.enterApp()">
+    <span>Iniciar el viaje</span>
+  </button>
+
+  <div class="land-verse">
+    <p>"Toda la Escritura es inspirada por Dios y útil para enseñar,<br>para reprender, para corregir y para instruir en la justicia."</p>
+    <cite>2 Timoteo 3:16</cite>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════════════ -->
+<div id="screen-app" class="screen">
+
+  <!-- TOP NAV -->
+  <nav class="topnav" id="topnav">
+    <div class="nav-logo" onclick="App.showTimeline()">✝ La Palabra</div>
+
+    <!-- Character badge -->
+    <div class="nav-char-badge" id="nav-char-badge" onclick="App.showCharacter()">
+      <div class="nav-char-avatar" id="nav-char-avatar">🌱</div>
+      <div class="nav-char-info">
+        <span class="nav-char-name" id="nav-char-name">Emanuel</span>
+        <span class="nav-char-title" id="nav-char-title">Iniciado</span>
+      </div>
+    </div>
+
+    <!-- XP block -->
+    <div class="nav-xp-block">
+      <div class="nav-level-row">
+        <span class="nav-level-badge" id="nav-level">Nv. 1</span>
+        <span class="nav-level-name" id="nav-level-name">Iniciado</span>
+      </div>
+      <div class="nav-xp-bar-wrap">
+        <div class="nav-xp-bar-fill" id="nav-xp-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <span class="nav-xp-label" id="nav-xp-label">0 XP</span>
+
+    <!-- Hollow warning -->
+    <div class="nav-hollow-warn" id="nav-hollow-warn" title="Estado Hueco: más de 7 días sin leer">
+      💀 Hueco
+    </div>
+
+    <div class="nav-total-progress">
+      <div class="nav-progress-bar">
+        <div class="nav-progress-fill" id="nav-prog-fill" style="width:0%"></div>
+      </div>
+      <span class="nav-progress-text" id="nav-prog-text">0 / 66 libros</span>
+    </div>
+
+    <div class="nav-btns">
+      <button class="nav-btn active" id="btn-timeline" onclick="App.showTimeline()">📖 Libros</button>
+      <button class="nav-btn" id="btn-character" onclick="App.showCharacter()">⚔️ Personaje</button>
+    </div>
+  </nav>
+
+  <!-- ── TIMELINE VIEW ── -->
+  <div id="view-timeline" class="view">
+    <div class="tl-header">
+      <h1>La Biblia Completa</h1>
+      <p>Selecciona un libro desbloqueado para leer o marcar tu avance.</p>
+    </div>
+    <div class="tl-body" id="tl-body"></div>
+  </div>
+
+  <!-- ── CHARACTER VIEW ── -->
+  <div id="view-character" class="view">
+
+    <!-- Top tab bar (matches reference) -->
+    <div class="char-tabbar">
+      <button class="char-tab active" id="tab-character" onclick="CharTabs.show('character')">CHARACTER</button>
+      <button class="char-tab" id="tab-inventory" onclick="CharTabs.show('inventory')">INVENTORY</button>
+      <button class="char-tab" id="tab-achievements" onclick="CharTabs.show('achievements')">LOGROS</button>
+    </div>
+
+    <!-- ═══ TAB: CHARACTER ═══ -->
+    <div class="char-tab-panel active" id="tabpanel-character">
+      <div class="char-screen">
+
+        <!-- LEFT — character portrait grid -->
+        <div class="char-left">
+          <div class="char-portrait-grid" id="char-portrait-grid">
+            <!-- 3×3 slots rendered by JS -->
+          </div>
+          <!-- Hollow warning -->
+          <div class="char-hollow-banner" id="char-hollow-banner" style="display:none">
+            <span>💀</span>
+            <span id="char-hollow-text">Estado Hueco</span>
+          </div>
+        </div>
+
+        <!-- CENTER — full character display -->
+        <div class="char-center">
+          <!-- Particles canvas bg -->
+          <div class="char-center-particles" id="char-center-particles"></div>
+          <!-- Radial glow -->
+          <div class="char-center-glow" id="char-center-glow"></div>
+
+          <!-- Character image -->
+          <div class="char-figure-wrap" id="char-figure-wrap">
+            <img class="char-figure-img" id="char-figure-img"
+                 src="Media/default.png"
+                 onerror="this.style.display='none';document.getElementById('char-figure-emoji').style.display='flex'"
+                 alt="Personaje">
+            <div class="char-figure-emoji" id="char-figure-emoji" style="display:none">🌱</div>
+            <!-- Ground mist -->
+            <div class="char-figure-mist"></div>
+          </div>
+
+          <!-- Name block -->
+          <div class="char-name-block">
+            <p class="char-player-label" id="char-player-label">EMANUEL</p>
+            <p class="char-player-title" id="char-player-title">CREADO PARA CREAR</p>
+            <div class="char-xp-row">
+              <span class="char-xp-dot">◆</span>
+              <span class="char-xp-word">EXP</span>
+              <span class="char-xp-dot">◆</span>
+            </div>
+            <div class="char-xp-bar-wrap">
+              <div class="char-xp-bar-track">
+                <div class="char-xp-bar-fill" id="char-xp-fill" style="width:0%"></div>
+              </div>
+            </div>
+            <p class="char-xp-numbers" id="char-xp-text">0 / 150 XP</p>
+          </div>
+        </div>
+
+        <!-- RIGHT — stats + relic diamond + global stats + CTA -->
+        <div class="char-right">
+
+          <!-- Level badge -->
+          <div class="char-level-badge-wrap">
+            <div class="char-level-badge" id="char-level-badge">
+              <span class="char-level-num" id="char-lv-text">1</span>
+              <span class="char-level-label-txt" id="char-title-display">Iniciado</span>
+            </div>
+          </div>
+
+          <!-- Relic diamond (4 slots) -->
+          <div class="char-relic-section">
+            <p class="char-relic-title">RELIQUIAS EQUIPADAS</p>
+            <div class="char-relic-diamond-wrap">
+              <div class="char-relic-diamond">
+                <!-- Top -->
+                <div class="relic-slot relic-top" id="rslot-top" onclick="App.cycleRelicSlot('top')">
+                  <div class="relic-slot-inner" id="rslot-top-inner">
+                    <span class="relic-slot-icon" id="rslot-top-icon">+</span>
+                    <span class="relic-slot-name" id="rslot-top-name">Vacío</span>
+                  </div>
+                </div>
+                <!-- Left -->
+                <div class="relic-slot relic-left" id="rslot-left" onclick="App.cycleRelicSlot('left')">
+                  <div class="relic-slot-inner" id="rslot-left-inner">
+                    <span class="relic-slot-icon" id="rslot-left-icon">+</span>
+                    <span class="relic-slot-name" id="rslot-left-name">Vacío</span>
+                  </div>
+                </div>
+                <!-- Right -->
+                <div class="relic-slot relic-right" id="rslot-right" onclick="App.cycleRelicSlot('right')">
+                  <div class="relic-slot-inner" id="rslot-right-inner">
+                    <span class="relic-slot-icon" id="rslot-right-icon">+</span>
+                    <span class="relic-slot-name" id="rslot-right-name">Vacío</span>
+                  </div>
+                </div>
+                <!-- Bottom -->
+                <div class="relic-slot relic-bottom" id="rslot-bottom" onclick="App.cycleRelicSlot('bottom')">
+                  <div class="relic-slot-inner" id="rslot-bottom-inner">
+                    <span class="relic-slot-icon" id="rslot-bottom-icon">+</span>
+                    <span class="relic-slot-name" id="rslot-bottom-name">Vacío</span>
+                  </div>
+                </div>
+                <!-- Diamond connectors -->
+                <svg class="relic-diamond-svg" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <line x1="80" y1="20" x2="20" y2="80" stroke="#4a4028" stroke-width="1"/>
+                  <line x1="80" y1="20" x2="140" y2="80" stroke="#4a4028" stroke-width="1"/>
+                  <line x1="20" y1="80" x2="80" y2="140" stroke="#4a4028" stroke-width="1"/>
+                  <line x1="140" y1="80" x2="80" y2="140" stroke="#4a4028" stroke-width="1"/>
+                  <circle cx="80" cy="80" r="6" fill="#2a2418" stroke="#c9923a" stroke-width="1"/>
+                </svg>
+              </div>
+            </div>
+            <!-- Active relic effect display -->
+            <div class="char-relic-effect" id="char-relic-effect"></div>
+          </div>
+
+          <!-- Global stats row -->
+          <div class="char-global-stats">
+            <div class="char-gstat">
+              <p class="char-gstat-num" id="cs-books">0</p>
+              <p class="char-gstat-key">LIBROS</p>
+            </div>
+            <div class="char-gstat-divider"></div>
+            <div class="char-gstat">
+              <p class="char-gstat-num" id="cs-chapters">0</p>
+              <p class="char-gstat-key">CAPÍTULOS</p>
+            </div>
+            <div class="char-gstat-divider"></div>
+            <div class="char-gstat">
+              <p class="char-gstat-num" id="cs-xp">0</p>
+              <p class="char-gstat-key">XP TOTAL</p>
+            </div>
+            <div class="char-gstat-divider"></div>
+            <div class="char-gstat">
+              <p class="char-gstat-num" id="cs-chars">0</p>
+              <p class="char-gstat-key">PERSONAJES</p>
+            </div>
+          </div>
+
+          <!-- CTA -->
+          <button class="char-cta-btn" onclick="App.showTimeline()">IR A LA BIBLIA →</button>
+          <p class="char-last-session" id="char-last-session"></p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══ TAB: INVENTORY ═══ -->
+    <div class="char-tab-panel" id="tabpanel-inventory">
+      <div class="char-panel-layout">
+
+        <div class="panel">
+          <div class="panel-header">
+            <span>🎒</span>
+            <span class="panel-title">Reliquias</span>
+            <span class="panel-count" id="inv-count">0 / 66 ítems</span>
+          </div>
+          <div class="panel-body">
+            <p class="panel-hint">Haz clic en una reliquia para equiparla en uno de los 4 slots del rombo.</p>
+            <div class="inventory-grid" id="inventory-grid"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span>🏅</span>
+            <span class="panel-title">Logros de Grupo</span>
+            <span class="panel-count" id="group-ach-count">0 / 5</span>
+          </div>
+          <div class="panel-body">
+            <div class="group-ach-grid" id="group-ach-grid"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══ TAB: ACHIEVEMENTS ═══ -->
+    <div class="char-tab-panel" id="tabpanel-achievements">
+      <div class="char-panel-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <span>🏆</span>
+            <span class="panel-title">Logros por Libro</span>
+            <span class="panel-count" id="ach-count">0 / 66</span>
+          </div>
+          <div class="panel-body">
+            <div class="achievements-grid" id="achievements-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── BOOK DETAIL VIEW ── -->
+  <div id="view-book" class="view">
+    <div class="bk-header" id="bk-header"></div>
+    <div class="bk-chapters" id="bk-chapters"></div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     READER SCREEN
+══════════════════════════════════════════════ -->
+<div id="screen-reader" class="screen">
+
+  <div class="reader-topbar">
+    <button class="reader-back" id="reader-back-btn" onclick="App.closeReader()">← Volver</button>
+
+    <div class="reader-book-info">
+      <p class="reader-book-name" id="reader-book-name">Génesis</p>
+      <p class="reader-ch-label" id="reader-ch-label">Capítulo 1</p>
+    </div>
+
+    <div class="reader-ver-btns">
+      <button class="ver-btn active" id="ver-rvr60" onclick="App.setVersion('RVR60')">RVR60</button>
+      <button class="ver-btn" id="ver-rvr95" onclick="App.setVersion('RVR95')">RVR95</button>
+    </div>
+
+    <div class="reader-nav-btns">
+      <button class="reader-nav-btn" id="prev-ch-btn" onclick="App.prevChapter()">◀ Ant.</button>
+      <button class="reader-nav-btn" id="next-ch-btn" onclick="App.nextChapter()">Sig. ▶</button>
+    </div>
+
+    <button class="reader-mark-btn" id="reader-mark-btn" onclick="App.toggleMarkCurrent()">
+      Marcar leído
+    </button>
+  </div>
+
+  <div class="reader-body">
+    <p class="reader-ch-title" id="reader-ch-title">Génesis 1</p>
+    <span class="reader-ver-badge" id="reader-ver-badge">Reina Valera 1960</span>
+    <div id="reader-content"></div>
+    <div class="reader-ch-nav">
+      <button class="ch-nav-btn" id="prev-ch-btn2" onclick="App.prevChapter()">◀ Capítulo anterior</button>
+      <button class="ch-nav-btn" id="next-ch-btn2" onclick="App.nextChapter()">Capítulo siguiente ▶</button>
+    </div>
+    <p class="reader-footer" id="reader-footer"></p>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TOASTS & OVERLAYS
+══════════════════════════════════════════════ -->
+
+<!-- Achievement toast (Steam style) -->
+<div class="achievement-toast" id="ach-toast">
+  <div class="ach-toast-top" id="ach-toast-top">Logro desbloqueado</div>
+  <div class="ach-toast-body">
+    <div class="ach-toast-icon" id="ach-toast-icon">🏆</div>
+    <div class="ach-toast-texts">
+      <p class="ach-toast-title" id="ach-toast-title">Título</p>
+      <p class="ach-toast-desc" id="ach-toast-desc">Descripción</p>
+      <p class="ach-toast-xp" id="ach-toast-xp">+100 XP</p>
+    </div>
+  </div>
+</div>
+
+<!-- Character unlock toast -->
+<div class="char-toast" id="char-toast">
+  <div class="char-toast-glow"></div>
+  <div class="char-toast-label">✦ Personaje desbloqueado ✦</div>
+  <div class="char-toast-avatar" id="char-toast-avatar">👤</div>
+  <p class="char-toast-name" id="char-toast-name">Adán</p>
+  <p class="char-toast-role" id="char-toast-role">El Primer Hombre</p>
+  <p class="char-toast-from" id="char-toast-from">Génesis · Primera lectura</p>
+  <button class="char-toast-close" onclick="UI.closeCharToast()">Equipar →</button>
+</div>
+<div class="char-toast-overlay" id="char-toast-overlay" onclick="UI.closeCharToast()"></div>
+
+<!-- Level up overlay -->
+<div class="levelup-overlay" id="lu-overlay" onclick="UI.closeLevelUp()"></div>
+<div class="levelup-toast" id="lu-toast">
+  <div class="levelup-stars">⭐⭐⭐</div>
+  <p class="levelup-label">¡Subiste de nivel!</p>
+  <p class="levelup-num" id="lu-num">2</p>
+  <p class="levelup-title" id="lu-title">Aprendiz</p>
+  <button class="levelup-close" onclick="UI.closeLevelUp()">Continuar ▶</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
